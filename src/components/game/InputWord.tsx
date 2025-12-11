@@ -23,7 +23,7 @@ function calcBgColorList(letters: string[], wordToGuess: string): string[] {
 
   // correct position
   for (let i = 0; i < wordToGuess.length; i++) {
-    if (lettersChangeable[i] === wordChangeable[i]) {
+    if (lettersChangeable[i].toLocaleUpperCase() === wordChangeable[i].toLocaleUpperCase()) {
       lettersChangeable[i] = "";
       wordChangeable[i] = "";
       bgColorList[i] = "bg-green-200";
@@ -34,7 +34,7 @@ function calcBgColorList(letters: string[], wordToGuess: string): string[] {
   for (let i = 0; i < wordToGuess.length; i++) {
     if (lettersChangeable[i] !== "") {
       for (let j = 0; j < wordToGuess.length; j++) {
-        if (wordChangeable[j] === lettersChangeable[i]) {
+        if (wordChangeable[j].toUpperCase() === lettersChangeable[i].toUpperCase()) {
           wordChangeable[j] = "";
           bgColorList[i] = "bg-orange-200";
           break;

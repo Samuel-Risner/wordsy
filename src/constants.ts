@@ -1,5 +1,7 @@
 import type { T_GameMode } from "./types";
 
+const WORD_VALID_CHARS_LOWER_CASE = "abcdefghijklmnopqrstuvwxyz";
+
 const CONSTANTS = {
     LS_KEYS: {
         GAME: {
@@ -13,7 +15,7 @@ const CONSTANTS = {
         }
     },
     GAME: {
-        WORD_VALID_CHARS: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        WORD_VALID_CHARS: WORD_VALID_CHARS_LOWER_CASE + WORD_VALID_CHARS_LOWER_CASE.toUpperCase(),
         GAME_MODES: [
             { wordLength: 5, amountGuesses: 6, name: "Classic" }
         ] as T_GameMode[]
