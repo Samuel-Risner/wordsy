@@ -16,8 +16,6 @@ function Game({ dataManager, gameEnd, continueGame }: {
   const [guesses, setGuesses] = useState<(string | null)[]>(getGuesses(continueGame? game.guesses : [], game.amountGuesses));
   const [guessPos, setGuessPos] = useState<number>(continueGame? game.guesses.length : 0);
 
-  console.log(game.word);
-
   const addGuess = (g: string) => {
     dataManager.addGuess(g);
     if (g.toUpperCase() === game.word.toUpperCase()) return gameEnd(true);
