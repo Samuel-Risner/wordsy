@@ -21,7 +21,10 @@ function SelectGameMode({ selectFunction, dataManager }: {
       <div className="bg-gray-200 flex flex-row gap-2 p-2 w-fit">{ dataManager.getLanguages().map((lan, index) => 
         <button
           disabled={ lan === language }
-          onClick={ () => { setLanguage(lan) } }
+          onClick={ () => {
+            setLanguage(lan);
+            dataManager.setLanguage(lan);
+          } }
           key={ index }
           className="disabled:bg-white px-2 py-1"
         >{ lan }</button>

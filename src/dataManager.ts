@@ -38,7 +38,7 @@ class DataManager {
     }
     
     private saveSettings(): void {
-        localStorage.setItem(CONSTANTS.LS_KEYS.SETTINGS.INITIAL_LANGUAGE, this.language!);
+        localStorage.setItem(CONSTANTS.LS_KEYS.SETTINGS.LANGUAGE, this.language!);
     }
 
     private deleteGameData(): void {
@@ -66,10 +66,9 @@ class DataManager {
     }
 
     private loadLanguage(): void {
-        const l = localStorage.getItem(CONSTANTS.LS_KEYS.SETTINGS.INITIAL_LANGUAGE);
-        
+        const l = localStorage.getItem(CONSTANTS.LS_KEYS.SETTINGS.LANGUAGE);
         if (l === null) return;
-        if (this.DB.get(l) === undefined) return;
+        // if (this.DB.get(l) === undefined) return;
 
         this.language = l;
     }
@@ -179,6 +178,12 @@ class DataManager {
         const lanData = this.DB.get(l);
         if (lanData === undefined) return false;
         return lanData.has(len);
+    }
+
+    setLanguage(language: string): void {
+        if (!this.DB.has(language)) return;
+        this.language = language;
+        this.saveSettings();
     }
 }
 

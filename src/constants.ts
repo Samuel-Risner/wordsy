@@ -11,7 +11,7 @@ const CONSTANTS = {
             LANGUAGE: "__game_language"
         },
         SETTINGS: {
-            INITIAL_LANGUAGE: "___settings_initial_language"
+            LANGUAGE: "__settings_language"
         }
     },
     GAME: {
