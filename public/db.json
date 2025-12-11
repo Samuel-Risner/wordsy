@@ -1,0 +1,20 @@
+[
+    {
+        "language": "de",
+        "data": [
+            {
+                "wordLength": 5,
+                "url": "de-5.list"
+            }
+        ]
+    },
+    {
+        "language": "en",
+        "data": [
+            {
+                "wordLength": 5,
+                "url": "en-5.list"
+            }
+        ]
+    }
+]
