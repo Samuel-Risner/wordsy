@@ -32,7 +32,7 @@ function Game({ dataManager, gameEnd, continueGame }: {
   }
 
   return (
-    <>
+    <div className="w-screen h-screen flex flex-col items-center justify-center">
       { guesses.map((guess, index) => (
         <InputWord
           wordToGuess={ game.word }
@@ -42,7 +42,7 @@ function Game({ dataManager, gameEnd, continueGame }: {
           key={ index }
         ></InputWord> 
       ))}
-    </>
+    </div>
   );
 }
 

@@ -105,21 +105,19 @@ function InputWord({ wordToGuess, guess, active, addGuess }: { wordToGuess: stri
   }
 
   return (
-    <>
-      <form>
-        { letterList.map((l, index) => (
-          <InputLetter
-            letter={ l }
-            active={ active }
-            index={ index }
-            focused={ focusList[index] }
-            update={ update }
-            bgColor={ bgColorList[index] }
-            key={ index }
-          ></InputLetter>
-        ))}
-      </form>
-    </>
+    <div>
+      { letterList.map((l, index) => (
+        <InputLetter
+          letter={ l }
+          active={ active }
+          index={ index }
+          focused={ focusList[index] }
+          update={ update }
+          bgColor={ bgColorList[index] }
+          key={ index }
+        ></InputLetter>
+      ))}
+    </div>
   );
 }
 

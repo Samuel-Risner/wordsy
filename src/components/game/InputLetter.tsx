@@ -6,17 +6,15 @@ function InputLetter({ letter, active, focused, index, update, bgColor }: { lett
   useEffect(() => { if (focused) ref.current?.focus(); }, [focused]);
 
   return (
-    <>
-      <input
-        ref={ ref }
-        type="text"
-        value={ letter }
-        onChange={ (e) => update(e.target.value, index, null) }
-        onKeyDown={ (e) => update("", index, e) } 
-        className={ `${bgColor} size-8 m-1 text-center` }
-        disabled={ !active }
-      ></input>
-    </>
+    <input
+      ref={ ref }
+      type="text"
+      value={ letter }
+      onChange={ (e) => update(e.target.value, index, null) }
+      onKeyDown={ (e) => update("", index, e) } 
+      className={ `${bgColor} w-8 m-1 text-center aspect-square` }
+      disabled={ !active }
+    ></input>
   );
 }
 
