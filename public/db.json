@@ -14,6 +14,10 @@
             {
                 "wordLength": 5,
                 "url": "en-5.list"
+            },
+            {
+                "wordLength": 6,
+                "url": "en-6.list"
             }
         ]
     }
