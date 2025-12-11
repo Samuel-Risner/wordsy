@@ -21,6 +21,8 @@ for file_name in os.listdir(LIST_DIR):
             else:
                 lines_to_discard.append(beatified_line)
 
+    if lines_to_keep[-1].endswith("\n"): lines_to_keep[-1] = lines_to_keep[-1][:-1]
+    
     with open(os.path.join(LIST_DIR, file_name),"w") as d:
         d.writelines(lines_to_keep)
     
