@@ -142,9 +142,11 @@ class DataManager {
         this.newGame(this.game!.word.length, this.game!.amountGuesses, this.game!.language);
     }
 
-    addGuess(guess: string): void {
+    addGuess(guess: string): boolean {
+        if (!this.DB.get(this.game!.language)!.get(this.game!.word.length)!.includes(guess)) return false;
         this.game!.guesses.push(guess);
         this.saveGameData();
+        return true;
     }
 
     getSavedGame(): T_Game | null {

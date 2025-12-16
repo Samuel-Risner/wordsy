@@ -22,7 +22,7 @@ function calcBgColorList(letters: string[], wordToGuess: string): string[] {
   const bgColorList = new Array(wordToGuess.length).fill("bg-gray-200");
 
   // correct position
-  for (let i = 0; i < wordToGuess.length; i++) {
+  for (let i = 0; i < letters.length; i++) {
     if (lettersChangeable[i].toLocaleUpperCase() === wordChangeable[i].toLocaleUpperCase()) {
       lettersChangeable[i] = "";
       wordChangeable[i] = "";
@@ -31,9 +31,9 @@ function calcBgColorList(letters: string[], wordToGuess: string): string[] {
   }
 
   // exists
-  for (let i = 0; i < wordToGuess.length; i++) {
+  for (let i = 0; i < letters.length; i++) {
     if (lettersChangeable[i] !== "") {
-      for (let j = 0; j < wordToGuess.length; j++) {
+      for (let j = 0; j < letters.length; j++) {
         if (wordChangeable[j].toUpperCase() === lettersChangeable[i].toUpperCase()) {
           wordChangeable[j] = "";
           bgColorList[i] = "bg-orange-200";
@@ -45,7 +45,12 @@ function calcBgColorList(letters: string[], wordToGuess: string): string[] {
   return bgColorList;
 }
 
-function InputWord({ wordToGuess, guess, active, addGuess }: { wordToGuess: string, guess: string | null, active: boolean, addGuess: (g: string) => void }) {
+function InputWord({ wordToGuess, guess, active, addGuess }: {
+  wordToGuess: string,
+  guess: string | null,
+  active: boolean,
+  addGuess: (g: string) => boolean 
+}) {
   const [letterList, setLetterList] = useState<string[]>(createLettersList(guess, wordToGuess.length));
   const [focusList, setFocusList] = useState<boolean[]>(createFocusList(wordToGuess.length, active));
   const [bgColorList, setBgColorList] = useState<string[]>(
@@ -83,9 +88,14 @@ function InputWord({ wordToGuess, guess, active, addGuess }: { wordToGuess: stri
       if (!active) return; // sometimes even fires when input element disabled
 
       if (e.key === "Enter") {
-        if (!letterList.includes("") /* && index === newList.length - 1 */) {
+        if (!letterList.includes("")) {
+          if (!addGuess(letterList.join(""))) { // word does not exist
+            setLetterList(createLettersList(null, wordToGuess.length));
+            setFocusList(createFocusList(wordToGuess.length, true));
+            setBgColorList(calcBgColorList([], wordToGuess));
+            return;
+          }
           setBgColorList(calcBgColorList(letterList, wordToGuess));
-          addGuess(letterList.join(""));
         }
       } else if (e.key === "Backspace") {
         direction = 0;
@@ -96,7 +106,6 @@ function InputWord({ wordToGuess, guess, active, addGuess }: { wordToGuess: stri
 
     setFocusList(() => {
       const next = new Array(wordToGuess.length).fill(false);
-      //if (index + direction >= 0 && index + direction < wordToGuess.length) {
       if (next[index + direction] !== undefined) {
         next[index + direction] = true;
       }

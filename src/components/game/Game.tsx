@@ -16,10 +16,22 @@ function Game({ dataManager, gameEnd, continueGame }: {
   const [guesses, setGuesses] = useState<(string | null)[]>(getGuesses(continueGame? game.guesses : [], game.amountGuesses));
   const [guessPos, setGuessPos] = useState<number>(continueGame? game.guesses.length : 0);
 
-  const addGuess = (g: string) => {
-    dataManager.addGuess(g);
-    if (g.toUpperCase() === game.word.toUpperCase()) return gameEnd(true);
-    if (guessPos === guesses.length - 1) return gameEnd(false);
+  console.log(game.word);
+
+  const addGuess = (g: string): boolean => {
+    if (!dataManager.addGuess(g)) return false; // word does not exist
+
+    if (g.toUpperCase() === game.word.toUpperCase()) {
+      gameEnd(true);
+      return true;
+    }
+
+    if (guessPos === guesses.length - 1) {
+      gameEnd(false);
+      return true;
+    }
+
+    setGuessPos(guessPos + 1);
 
     setGuesses(() => {
       const n = [];
@@ -28,7 +40,7 @@ function Game({ dataManager, gameEnd, continueGame }: {
       return n;
     });
 
-    setGuessPos(guessPos + 1);
+    return true;
   }
 
   return (
