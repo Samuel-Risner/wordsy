@@ -16,8 +16,6 @@ function Game({ dataManager, gameEnd, continueGame }: {
   const [guesses, setGuesses] = useState<(string | null)[]>(getGuesses(continueGame? game.guesses : [], game.amountGuesses));
   const [guessPos, setGuessPos] = useState<number>(continueGame? game.guesses.length : 0);
 
-  console.log(game.word);
-
   const addGuess = (g: string): boolean => {
     if (!dataManager.addGuess(g)) return false; // word does not exist
 

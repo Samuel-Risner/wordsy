@@ -2,16 +2,19 @@ import React, { useEffect, useState } from "react";
 import InputLetter from "./InputLetter";
 import CONSTANTS from "../../constants";
 
-function createLettersList(guess: string | null, l: number): string[] {
+function createLettersList(guess: string | null, length: number): string[] {
   if (guess === null) {
-    return new Array(l).fill("");
+    console.log(guess);
+    console.log(length);
+    console.log(new Array(length).fill(""));
+    return new Array(length).fill("");
   } else {
     return guess.split("");
   }
 }
 
-function createFocusList(l: number, active: boolean): boolean[] {
-  const a = new Array(l).fill(false);
+function createFocusList(length: number, active: boolean): boolean[] {
+  const a = new Array(length).fill(false);
   a[0] = active;
   return a;
 }

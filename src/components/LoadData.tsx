@@ -10,7 +10,7 @@ function LoadData({ dataManager, stopLoading }: {
   const [DB_index, set_DB_index] = useState<[number, number]>([0, 0])
 
   useEffect(() => {
-    if (DB === null) fetch("/db.json").then((res) => res.json()).then((d: T_DB_JSON) => {
+    if (DB === null) fetch("./db.json").then((res) => res.json()).then((d: T_DB_JSON) => {
       set_DB(d);
       set_DB_index([0, 0]);
     });
@@ -27,7 +27,7 @@ function LoadData({ dataManager, stopLoading }: {
       const lines = doc.split("\n");
       const words: string[] = [];
       lines.forEach((l) => {
-        if (l !== "" && l !== "\n") words.push(l);
+        if (l !== "" && l !== "\n") words.push(l.trim());
       });
 
       dataManager.add_DB_part(language, data.wordLength, words);
