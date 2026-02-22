@@ -15,11 +15,11 @@ for file_name in os.listdir(LIST_DIR):
 
     with open(os.path.join(LIST_DIR, file_name), "r") as d:
         for line in d.readlines():
-            beatified_line = line.strip()
-            if len(beatified_line) == word_length:
-                lines_to_keep.append(f"{beatified_line}\n")
+            beautified_line = line.strip()
+            if len(beautified_line) == word_length:
+                lines_to_keep.append(f"{beautified_line}\n")
             else:
-                lines_to_discard.append(beatified_line)
+                lines_to_discard.append(beautified_line)
 
     if lines_to_keep[-1].endswith("\n"): lines_to_keep[-1] = lines_to_keep[-1][:-1]
     
