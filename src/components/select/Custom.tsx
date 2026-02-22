@@ -20,7 +20,7 @@ function Custom({ dataManager, language, selectFunction }: {
     >
       <div className={ STYLES.infoText }>Custom</div>
 
-      <div className={ STYLES.mainText }>
+      <div className={ `${STYLES.mainText} flex flex-row items-center m-3` }>
         <select
           onChange={ (e) => setWordLength(Number.parseInt(e.target.value) || null) }
           onClick={ (e) => e.stopPropagation() }
@@ -32,7 +32,7 @@ function Custom({ dataManager, language, selectFunction }: {
             >{ wordLength }</option>
           ) }
         </select>
-        x
+        <div className="m-auto">x</div>
         <select
           onChange={ (e) => setAmountGuesses(Number.parseInt(e.target.value) || null) }
           onClick={ (e) => e.stopPropagation() }
