@@ -58,6 +58,7 @@ function App({ dataManager }: { dataManager: DataManager}) {
       dataManager={ dataManager }
       gameEnd={ gameEnd }
       continueGame={ state === "continueGame" }
+      backToSelect={ backToSelect }
     ></Game>
 
   ); else if (state === "postGameVictory" || state === "postGameDefeat") return (

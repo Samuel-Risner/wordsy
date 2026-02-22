@@ -7,17 +7,22 @@ function getGuesses(previousGuesses: string[], amountGuesses: number): (null | s
   return [...previousGuesses, ...new Array(amountGuesses - previousGuesses.length).fill(null)];
 }
 
-function Game({ dataManager, gameEnd, continueGame }: {
+function Game({ dataManager, gameEnd, continueGame, backToSelect }: {
   dataManager: DataManager,
   gameEnd: (victory: boolean) => void,
-  continueGame: boolean
+  continueGame: boolean,
+  backToSelect: () => void
 }) {
   const game = dataManager.getSavedGame() as T_Game;
   const [guesses, setGuesses] = useState<(string | null)[]>(getGuesses(continueGame? game.guesses : [], game.amountGuesses));
   const [guessPos, setGuessPos] = useState<number>(continueGame? game.guesses.length : 0);
 
   const addGuess = (g: string): boolean => {
-    if (!dataManager.addGuess(g)) return false; // word does not exist
+    // word does not exist
+    if (!dataManager.addGuess(g)) {
+      console.info("word does not exist in database");
+      return false;
+    }
 
     if (g.toUpperCase() === game.word.toUpperCase()) {
       gameEnd(true);
@@ -43,6 +48,10 @@ function Game({ dataManager, gameEnd, continueGame }: {
 
   return (
     <div className="w-screen h-screen flex flex-col items-center justify-center">
+      <div className="flex flex-row w-30 relative">
+        <button onClick={ backToSelect }>back</button>
+        <div className="absolute right-0">{ game.language }</div>
+      </div>
       { guesses.map((guess, index) => (
         <InputWord
           wordToGuess={ game.word }
