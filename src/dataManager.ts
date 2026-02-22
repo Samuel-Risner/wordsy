@@ -1,76 +1,134 @@
-/**
- * Data to save:
- * 
- *  > game
- *    - word to guess
- *    - amount of available guesses
- *    - guesses (csv)
- *    - language
- *  > settings
- *    - (il) initial language
- */
-
 import CONSTANTS from "./constants";
-import type { T_DB_PROCESSED, T_Game } from "./types";
+import type { T_BG_INDEX, T_DB_PROCESSED, T_Game } from "./types";
+
+function createMatchDataAllLettersMap(): Map<string, T_BG_INDEX> {
+    const m = new Map();
+    CONSTANTS.GAME.WORD_VALID_CHARS.split("").forEach(c => m.set(c, 0));
+    return m;
+}
+
+function createMatchDataArray(wordLength: number, amountGuesses: number): [string, T_BG_INDEX][][] {
+    const arr: [string, T_BG_INDEX][][] = [];
+
+    for (let g = 0; g < amountGuesses; g++) {
+        const subArr: [string, T_BG_INDEX][] = [];
+
+        for (let l = 0; l < wordLength; l++) {
+            subArr.push(["", 0]);
+        }
+
+        arr.push(subArr);
+    }
+
+    return arr;
+}
+
+/**
+ * 
+ * @param map 
+ * @param arr 
+ * @param guessPosition 
+ * @param wordToGuess 
+ * @param letters should exist in DB (no check in this function)
+ */
+function updateData(map: Map<string, number>, arr: [string, T_BG_INDEX][][], guessPosition: number, wordToGuess: string, letters: string[]) {
+    const wordChangeable: string[] = wordToGuess.split("");
+    const lettersChangeable: string[] = [...letters];
+
+    // letter is in the correct position
+    for (let i = 0; i < letters.length; i++) {
+        const letterGuess = lettersChangeable[i];
+        const letterReal = wordChangeable[i];
+
+        if (letterGuess === letterReal) {
+            lettersChangeable[i] = "";
+            wordChangeable[i] = "";
+
+            map.set(letterGuess, 3);
+            arr[guessPosition][i] = [letterGuess, 3];
+        }
+    }
+
+    // letter exists in word but isn't in the right position
+    for (let i = 0; i < letters.length; i++) {
+        const letterGuess = lettersChangeable[i];
+
+        // letter is already in the right position
+        if (letterGuess === "") continue;
+
+        for (let j = 0; j < letters.length; j++) {
+            const letterReal = wordChangeable[j];
+
+            // letter already checked
+            if (letterReal === "") continue;
+
+            if (letterGuess === letterReal) {
+                lettersChangeable[i] = "";
+                wordChangeable[j] = "";
+
+                // the letter on the keyboard will be marked only if it isn't already in the right position
+                if ((map.get(letterGuess) || 0) < 3) map.set(letterGuess, 2);
+                arr[guessPosition][i] = [letterGuess, 2];
+
+                break;
+            }
+        }
+    }
+
+    // letter does not occur in word
+    for (let i = 0; i < letters.length; i++) {
+        const letterGuess = lettersChangeable[i];
+
+        // letter already checked
+        if (letterGuess === "") continue;
+
+        // the letter on the keyboard will be marked only if it isn't already in the right position or not in the word
+        if ((map.get(letterGuess) || 0) < 2) map.set(letterGuess, 1);
+        arr[guessPosition][i] = [letterGuess, 1];
+    }
+
+}
 
 class DataManager {
 
-    private game: T_Game | null = null;
+    private game: T_Game;
     private DB: T_DB_PROCESSED = new Map();
-    private language: string | null = null;
+    private language: string;
 
     constructor() {
-        this.loadLanguage();
-        this.loadGame();
+        this.game = this.getGameFromLS() || {
+            word: "olive",
+            amountGuesses: 6,
+            guesses: [],
+            language: "de",
+            finished: false,
+            matchDataAllLetters: createMatchDataAllLettersMap(),
+            matchData: []
+        };
+        this.language = localStorage.getItem(CONSTANTS.LS_KEYS.SETTINGS.LANGUAGE) || "de";
     }
 
     //
-    // - Local storage interaction (getting, setting and removing)
+    // - initialization functions
     //
 
-    private saveGameData(): void {
-        if (this.game === null) return;
-
-        localStorage.setItem(CONSTANTS.LS_KEYS.GAME.WORD_TO_GUESS, this.game.word);
-        localStorage.setItem(CONSTANTS.LS_KEYS.GAME.AMOUNT_AVAILABLE_GUESSES, String(this.game.amountGuesses));
-        localStorage.setItem(CONSTANTS.LS_KEYS.GAME.GUESSES, this.game.guesses.join(","));
-        localStorage.setItem(CONSTANTS.LS_KEYS.GAME.LANGUAGE, this.game.language);
-    }
-    
-    private saveSettings(): void {
-        localStorage.setItem(CONSTANTS.LS_KEYS.SETTINGS.LANGUAGE, this.language!);
-    }
-
-    private deleteGameData(): void {
-        localStorage.removeItem(CONSTANTS.LS_KEYS.GAME.WORD_TO_GUESS);
-        localStorage.removeItem(CONSTANTS.LS_KEYS.GAME.AMOUNT_AVAILABLE_GUESSES);
-        localStorage.removeItem(CONSTANTS.LS_KEYS.GAME.GUESSES);
-        localStorage.removeItem(CONSTANTS.LS_KEYS.GAME.LANGUAGE);
-    }
-
-    private loadGame(): void {
+    private getGameFromLS(): T_Game | null {
         const w = this.getWordToGuessFromLS();
         const a = this.getAmountAvailableGuessesFromLS();
         const g = this.getGuessesFromLS();
         const l = this.getLanguageFromLS();
         
-        if (w === null || a === null || g === null || l === null) return;
+        if (w === null || a === null || g === null || l === null) return null;
         
-        this.game = {
+        return {
             word: w,
             amountGuesses: a,
             guesses: g,
             language: l,
-            finished: false
+            finished: false,
+            matchDataAllLetters: createMatchDataAllLettersMap(),
+            matchData: createMatchDataArray(w.length, a)
         }
-    }
-
-    private loadLanguage(): void {
-        const l = localStorage.getItem(CONSTANTS.LS_KEYS.SETTINGS.LANGUAGE);
-        if (l === null) return;
-        // if (this.DB.get(l) === undefined) return;
-
-        this.language = l;
     }
     
     private getWordToGuessFromLS(): null | string {
@@ -107,6 +165,30 @@ class DataManager {
     }
 
     //
+    // - Local storage interaction (getting, setting and removing)
+    //
+
+    private saveGameData(): void {
+        if (this.game.finished) return;
+
+        localStorage.setItem(CONSTANTS.LS_KEYS.GAME.WORD_TO_GUESS, this.game.word);
+        localStorage.setItem(CONSTANTS.LS_KEYS.GAME.AMOUNT_AVAILABLE_GUESSES, String(this.game.amountGuesses));
+        localStorage.setItem(CONSTANTS.LS_KEYS.GAME.GUESSES, this.game.guesses.join(","));
+        localStorage.setItem(CONSTANTS.LS_KEYS.GAME.LANGUAGE, this.game.language);
+    }
+    
+    private saveSettings(): void {
+        localStorage.setItem(CONSTANTS.LS_KEYS.SETTINGS.LANGUAGE, this.language!);
+    }
+
+    private deleteGameData(): void {
+        localStorage.removeItem(CONSTANTS.LS_KEYS.GAME.WORD_TO_GUESS);
+        localStorage.removeItem(CONSTANTS.LS_KEYS.GAME.AMOUNT_AVAILABLE_GUESSES);
+        localStorage.removeItem(CONSTANTS.LS_KEYS.GAME.GUESSES);
+        localStorage.removeItem(CONSTANTS.LS_KEYS.GAME.LANGUAGE);
+    }
+
+    //
     // - DB initialization
     //
 
@@ -127,25 +209,33 @@ class DataManager {
         const possibleWords = this.DB.get(language)!.get(wordLength)!;
         const word = possibleWords[Math.floor(Math.random() * possibleWords.length)];
 
+        console.log(word);
+
         this.game = {
             word: word,
             amountGuesses: amountGuesses,
             guesses: [],
             language: language,
-            finished: false
+            finished: false,
+            matchDataAllLetters: createMatchDataAllLettersMap(),
+            matchData: createMatchDataArray(wordLength, amountGuesses)
         }
     
         this.saveGameData();
     }
 
     playAgain(): void {
-        this.newGame(this.game!.word.length, this.game!.amountGuesses, this.game!.language);
+        this.newGame(this.game.word.length, this.game.amountGuesses, this.game.language);
     }
 
     addGuess(guess: string): boolean {
-        if (!this.DB.get(this.game!.language)!.get(this.game!.word.length)!.includes(guess)) return false;
-        this.game!.guesses.push(guess);
+        if (!this.DB.get(this.game.language)!.get(this.game.word.length)!.includes(guess)) return false;
+        
+        updateData(this.game.matchDataAllLetters, this.game.matchData, this.game.guesses.length, this.game.word, guess.split(""));
+
+        this.game.guesses.push(guess);
         this.saveGameData();
+
         return true;
     }
 
@@ -154,7 +244,7 @@ class DataManager {
     }
 
     finishGame(): void {
-        this.game!.finished = true;
+        this.game.finished = true;
         this.deleteGameData();
     }
 

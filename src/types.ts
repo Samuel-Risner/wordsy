@@ -21,10 +21,14 @@ export type T_DB_JSON = {
 
 export type T_DB_PROCESSED = Map<string, Map<number, string[]>>;
 
+export type T_BG_INDEX = 0 | 1 | 2 | 3;
+
 export type T_Game = {
     word: string,
     amountGuesses: number,
     guesses: string[],
     language: string,
-    finished: boolean
+    finished: boolean,
+    matchDataAllLetters: Map<string, T_BG_INDEX>,
+    matchData: [string, T_BG_INDEX][][]
 }

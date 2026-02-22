@@ -27,7 +27,7 @@ function LoadData({ dataManager, stopLoading }: {
       const lines = doc.split("\n");
       const words: string[] = [];
       lines.forEach((l) => {
-        if (l !== "" && l !== "\n") words.push(l.trim());
+        if (l !== "" && l !== "\n") words.push(l.trim().toUpperCase());
       });
 
       dataManager.add_DB_part(language, data.wordLength, words);
