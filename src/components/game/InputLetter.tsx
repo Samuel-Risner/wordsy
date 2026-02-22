@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import CONSTANTS from "../../constants";
 
 function InputLetter({ letter, active, focused, index, update, bgColor }: { letter: string, active: boolean, focused: boolean, index: number, update: (letter: string, index: number, e: null | React.KeyboardEvent) => void, bgColor: string }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -12,7 +13,7 @@ function InputLetter({ letter, active, focused, index, update, bgColor }: { lett
       value={ letter }
       onChange={ (e) => update(e.target.value, index, null) }
       onKeyDown={ (e) => update("", index, e) } 
-      className={ `${bgColor} w-8 m-1 text-center aspect-square` }
+      className={ `${bgColor} ${CONSTANTS.STYLE.LETTER.size} m-1 text-center` }
       disabled={ !active }
     ></input>
   );

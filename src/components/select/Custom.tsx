@@ -22,6 +22,7 @@ function Custom({ dataManager, language, selectFunction }: {
 
       <div className={ `${STYLES.mainText} flex flex-row items-center m-3` }>
         <select
+          className={ `${CONSTANTS.STYLE.BG.neutral}` }
           onChange={ (e) => setWordLength(Number.parseInt(e.target.value) || null) }
           onClick={ (e) => e.stopPropagation() }
         >
@@ -34,6 +35,7 @@ function Custom({ dataManager, language, selectFunction }: {
         </select>
         <div className="m-auto">x</div>
         <select
+          className={ `${CONSTANTS.STYLE.BG.neutral}` }
           onChange={ (e) => setAmountGuesses(Number.parseInt(e.target.value) || null) }
           onClick={ (e) => e.stopPropagation() }
         >

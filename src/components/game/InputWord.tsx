@@ -4,9 +4,6 @@ import CONSTANTS from "../../constants";
 
 function createLettersList(guess: string | null, length: number): string[] {
   if (guess === null) {
-    console.log(guess);
-    console.log(length);
-    console.log(new Array(length).fill(""));
     return new Array(length).fill("");
   } else {
     return guess.split("");
@@ -22,14 +19,14 @@ function createFocusList(length: number, active: boolean): boolean[] {
 function calcBgColorList(letters: string[], wordToGuess: string): string[] {
   const wordChangeable = wordToGuess.split("");
   const lettersChangeable = [...letters];
-  const bgColorList = new Array(wordToGuess.length).fill("bg-gray-200");
+  const bgColorList = new Array(wordToGuess.length).fill(CONSTANTS.STYLE.LETTER.bg_neutral);
 
   // correct position
   for (let i = 0; i < letters.length; i++) {
     if (lettersChangeable[i].toLocaleUpperCase() === wordChangeable[i].toLocaleUpperCase()) {
       lettersChangeable[i] = "";
       wordChangeable[i] = "";
-      bgColorList[i] = "bg-green-200";
+      bgColorList[i] = CONSTANTS.STYLE.LETTER.bg_correctPos;
     }
   }
 
@@ -39,7 +36,7 @@ function calcBgColorList(letters: string[], wordToGuess: string): string[] {
       for (let j = 0; j < letters.length; j++) {
         if (wordChangeable[j].toUpperCase() === lettersChangeable[i].toUpperCase()) {
           wordChangeable[j] = "";
-          bgColorList[i] = "bg-orange-200";
+          bgColorList[i] = CONSTANTS.STYLE.LETTER.bg_exists;
           break;
         }
       }
@@ -59,7 +56,7 @@ function InputWord({ wordToGuess, guess, active, addGuess }: {
   const [bgColorList, setBgColorList] = useState<string[]>(
     (!active && guess !== null)?
       calcBgColorList(letterList, wordToGuess) :
-      new Array(wordToGuess.length).fill("bg-gray-200")
+      new Array(wordToGuess.length).fill(CONSTANTS.STYLE.LETTER.bg_neutral)
   );
 
   useEffect(() => { setFocusList(createFocusList(wordToGuess.length, active)); }, [active]);
