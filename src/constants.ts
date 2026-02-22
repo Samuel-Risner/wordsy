@@ -1,6 +1,6 @@
 import type { T_GameMode } from "./types";
 
-const WORD_VALID_CHARS_LOWER_CASE = "abcdefghijklmnopqrstuvwxyz";
+const WORD_VALID_CHARS_LOWER_CASE = "abcdefghijklmnopqrstuvwxyzäöü";
 
 const CONSTANTS = {
     LS_KEYS: {
