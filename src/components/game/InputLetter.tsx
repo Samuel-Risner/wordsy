@@ -21,7 +21,7 @@ function InputLetter({ letter, active, focused, index, addLetter, bgColor }: {
   active: boolean,
   focused: boolean,
   index: number,
-  addLetter: (letter: string, index: number, e: null | React.KeyboardEvent) => void,
+  addLetter: (letter: string | null, index: number, e: null | React.KeyboardEvent) => void,
   bgColor: string
 }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -34,7 +34,8 @@ function InputLetter({ letter, active, focused, index, addLetter, bgColor }: {
       maxLength={ 2 } // allows the input to be changed without having to delete it
       value={ letter }
       onChange={ (e) => addLetter(getNewestLetter(letter.toUpperCase(), e.target.value.toUpperCase()), index, null) }
-      onKeyDown={ (e) => addLetter(letter, index, e) } 
+      onKeyDown={ (e) => addLetter(letter, index, e) }
+      onSelect={ () => addLetter(null, index, null) }
       className={ `${bgColor} ${CONSTANTS.STYLE.LETTER.size} m-1 text-center` }
       disabled={ !active }
     ></input>

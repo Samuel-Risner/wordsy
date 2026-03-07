@@ -26,78 +26,103 @@ function Game({ dataManager, gameEnd, continueGame, backToSelect }: {
    * @param e 
    * @returns if letter was added or not
    */
-  const addLetter = (letter: string, index: number | null, e: null | React.KeyboardEvent): boolean => {
-    console.log(index);
-    //
-    if (e !== null && index !== null) {
+  const addLetter = (letter: string | null, index: number | null, e: null | React.KeyboardEvent): boolean => {
+    console.log(letter, index, e?.key);
+
+    // arrow or backspace (not letter input)
+    if (e !== null && index !== null && letter !== null) {
+
+      // move left
       if (e.key === "ArrowLeft") {
         if (index > -1) {
           setLetterPos(index - 1);
-          return false;
         }
+        
+      // move right
       } else if (e.key === "ArrowRight") {
         if (index < game.word.length) {
           setLetterPos(index + 1);
-          return false;
         }
+        
       } else if (e.key === "Backspace") {
-        if (letter === "") return false;
-        letters[index] = "";
-        dataManager.addGuess(letters.join(""));
-        setLetters([...letters]);
-        return false;
-      } else {
-        return false;
+
+        // move left (backspace pressed on no letter)
+        if (letter === "") {
+          if (index > -1) {
+            // setLetterPos(index - 1);
+          }
+
+        // delete letter
+        } else {
+          letters[index] = "";
+          // dataManager.addGuess(letters.join(""));
+          setLetters([...letters]);
+        }
       }
+      
+      return false;
     }
 
-    // letter to long
-    if (letter.length > 1) letter = letter.at(-1) as string;
-
-    // valid letter
-    if (!CONSTANTS.GAME.WORD_VALID_CHARS.includes(letter)) return false;
-
-    if (index === null) index = letterPos;
-
     // enter letter
-    letters[index] = letter;
-
-    // check if word is completed
-    if (!letters.includes("")) {
-      const word: string = letters.join("");
-
-      // win game (word matches)
-      if (word === game.word) {
-        gameEnd(true);
-        return true;
-      }
-
-      // lose game (out of guesses)
-      if (guessPos >= game.amountGuesses - 1) {
-        gameEnd(false);
-        return true;
-      }
-
-      // word does not exist
-      if (!dataManager.addGuess(word)) {
-        setLetterPos(0);
+    if (e === null && letter !== null) {
+      // input (letter) to long > crop it
+      if (letter.length > 1) letter = letter.at(-1) as string;
+    
+      // invalid letter
+      if (!CONSTANTS.GAME.WORD_VALID_CHARS.includes(letter)) return false;
+    
+      // if input came from site keyboard
+      if (index === null) index = letterPos;
+    
+      // enter letter
+      letters[index] = letter;
+    
+      // check if word is completed
+      if (!letters.includes("")) {
+        const word: string = letters.join("");
+    
+        // win game (word matches)
+        if (word === game.word) {
+          gameEnd(true);
+          return true;
+        }
+    
+        // lose game (out of guesses)
+        if (guessPos >= game.amountGuesses - 1) {
+          gameEnd(false);
+          return true;
+        }
+    
+        // word does not exist
+        if (!dataManager.addGuess(word)) {
+          setLetterPos(0);
+          setLetters(new Array(game.word.length).fill(""));
+    
+          console.info("word does not exist in database");
+          return false;
+        }
+    
+        // word exists
         setLetters(new Array(game.word.length).fill(""));
-
-        console.info("word does not exist in database");
-        return false;
+        setLetterPos(0);
+        setGuessPos(guessPos + 1);
+        return true;
       }
-
-      // word exists
-      setLetters(new Array(game.word.length).fill(""));
-      setLetterPos(0);
-      setGuessPos(guessPos + 1);
+    
+      // letter added > update view
+      // setLetters([...letters]);
+      // letter added > next pos
+      setLetterPos(index + 1);
+    
       return true;
     }
 
-    setLetters(letters);
-    setLetterPos(index + 1);
+    if (letter === null && e === null && index !== null) {
+      setLetterPos(index);
+      return false;
+    }
 
-    return true;
+    return false;
   }
 
   return (
@@ -133,7 +158,7 @@ function Game({ dataManager, gameEnd, continueGame, backToSelect }: {
       </div>
     
       <Keyboard
-        addLetter={ (x: string) => { addLetter(x, null, null); console.log("x"); } }
+        addLetter={ (x: string) => { addLetter(x, null, null); } }
         letterData={ game.matchDataAllLetters }
       ></Keyboard>
     </div>
