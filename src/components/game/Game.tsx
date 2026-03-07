@@ -73,7 +73,7 @@ function Game({ dataManager, gameEnd, continueGame, backToSelect }: {
       }
 
       // lose game (out of guesses)
-      if (guessPos > game.amountGuesses) {
+      if (guessPos >= game.amountGuesses - 1) {
         gameEnd(false);
         return true;
       }
