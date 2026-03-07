@@ -1,3 +1,5 @@
+# Checks if the word lengths in the files are correct and removes invalid words from them
+
 import os
 
 LIST_DIR = "public"
